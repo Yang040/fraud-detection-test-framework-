@@ -36,9 +36,7 @@ jobs:
           fi
 
       - name: 安装 Allure 命令行
-        uses: allure-framework/setup-allurectl@v1
-        with:
-          allurectl-version: latest
+        run: sudo npm install -g allure-commandline
 
       - name: 运行 Pytest 测试（仅登录用例，不依赖后端服务）
         env:
@@ -62,13 +60,12 @@ jobs:
       - name: 生成 Allure 报告
         if: always()
         run: |
+          mkdir -p allure-report
           if [ -d allure-results ] && [ "$(ls -A allure-results 2>/dev/null)" ]; then
             allure generate allure-results -o allure-report --clean
           else
             echo "未生成 allure-results，跳过报告生成"
-            mkdir -p allure-report
-            echo "Allure 报告：未运行真实接口测试（后端服务不可达）" > allure-report/README.txt
-            echo "如需跑完整测试，请在 GitHub 仓库 Settings > Secrets and variables > Actions 中添加 BASE_URL 变量，并确保后端服务公网可达。" >> allure-report/README.txt
+            echo "Allure 报告：未运行真实接口测试（后端服务不可达）" > allure-report/index.html
           fi
 
       - name: 上传 Allure 报告 Artifact
