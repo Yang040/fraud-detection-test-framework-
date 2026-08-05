@@ -1,0 +1,5 @@
+"BROKEN","EPIC","FAILED","FEATURE","PASSED","SKIPPED","STORY","UNKNOWN"
+"0","","0","框架结构验证","1","0","test_transaction 参数化检查","0"
+"0","","0","框架结构验证","1","0","ApiClient 导入检查","0"
+"0","","0","框架结构验证","1","0","conftest fixture 检查","0"
+"0","","0","框架结构验证","1","0","test_login 参数化检查","0"

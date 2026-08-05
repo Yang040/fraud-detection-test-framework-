@@ -1,0 +1,5 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"验证 test_transaction 参数化装饰器生效","4","test_transaction_parametrize","","2026-08-05","passed","2026-08-05","","test_ci_verify","",""
+"验证 ApiClient 可正常导入","158","test_api_client_importable","","2026-08-05","passed","2026-08-05","","test_ci_verify","",""
+"验证 conftest.py 提供 base_url fixture","0","test_base_url_fixture","","2026-08-05","passed","2026-08-05","","test_ci_verify","",""
+"验证 test_login 参数化装饰器生效","4","test_login_parametrize","","2026-08-05","passed","2026-08-05","","test_ci_verify","",""
