@@ -11,6 +11,10 @@ jobs:
   api-test:
     runs-on: ubuntu-latest
     name: 接口自动化测试
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -52,7 +56,7 @@ jobs:
               -o log_cli=true
           else
             echo "[WARN] Backend not reachable ($BASE_URL), running framework structure verification only"
-            python ci_verify.py
+            pytest test_ci_verify.py -v --alluredir=allure-results
           fi
 
       - name: 生成 Allure 报告
@@ -75,13 +79,24 @@ jobs:
           path: allure-report/
           retention-days: 14
 
+      - name: 部署 Allure 报告到 GitHub Pages
+        if: always() && github.ref == 'refs/heads/master'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: allure-report
+          publish_branch: gh-pages
+
       - name: 状态总结
         run: |
-          echo "## CI 执行完成 ✅" >> $GITHUB_STEP_SUMMARY
+          echo "## CI 执行完成" >> $GITHUB_STEP_SUMMARY
           echo "- Python 依赖安装完成" >> $GITHUB_STEP_SUMMARY
           echo "- 测试框架结构验证通过（ApiClient、parametrize、fixture）" >> $GITHUB_STEP_SUMMARY
-          echo "- Allure 报告已作为 Artifact 上传，可在 run 详情页下载查看" >> $GITHUB_STEP_SUMMARY
+          echo "- Allure 报告已作为 Artifact 上传" >> $GITHUB_STEP_SUMMARY
+          echo "- Allure 报告已部署到 GitHub Pages（首次需在 Settings > Pages 中将 Source 设为 gh-pages 分支）" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### 下一步" >> $GITHUB_STEP_SUMMARY
-          echo "1. 如需跑完整接口测试，请在 \`Settings > Secrets and variables > Actions > Variables\` 中添加 \`BASE_URL\` 变量（如 \`https://your-deployed-backend.com\`）" >> $GITHUB_STEP_SUMMARY
-          echo "2. 同时确保后端服务在公网可达且不会拦截 GitHub Actions IP" >> $GITHUB_STEP_SUMMARY
+          echo "### Allure 在线报告" >> $GITHUB_STEP_SUMMARY
+          echo "配置 GitHub Pages 后，访问：https://yang040.github.io/fraud-detection-test-framework-/" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 如需跑完整接口测试" >> $GITHUB_STEP_SUMMARY
+          echo "在 Settings > Secrets and variables > Actions > Variables 中添加 BASE_URL 变量，并确保后端服务公网可达" >> $GITHUB_STEP_SUMMARY
