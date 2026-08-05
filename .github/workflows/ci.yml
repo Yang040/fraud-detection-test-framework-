@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     name: 接口自动化测试
     permissions:
-      contents: read
+      contents: write
       pages: write
       id-token: write
     steps:
