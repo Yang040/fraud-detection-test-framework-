@@ -1,0 +1,72 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+
+# ===== 虚拟环境 =====
+venv/
+env/
+.venv/
+.ENV/
+ENV/
+
+# ===== IDE / 编辑器 =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ===== 测试产物（每次跑测试会重新生成，不需要提交）=====
+allure-results/
+allure-report/
+reports/*.csv
+reports/*.json
+reports/*.html
+# 注意：保留 reports/性能测试报告.md（这是面试素材）
+
+# ===== 敏感配置文件（包含数据库密码，绝对不能提交）=====
+application.yml
+application-*.yml
+application.properties
+application-*.properties
+*.env
+.env
+# 后端项目的配置文件，如果后端代码也在这个仓库里
+src/main/resources/application*.yml
+src/main/resources/application*.properties
+
+# ===== 数据库 / 日志 =====
+*.log
+*.db
+*.sqlite3
+logs/
+
+# ===== 系统文件 =====
+.DS_Store
+ehthumbs.db
+Desktop.ini
+
+# ===== 临时文件 =====
+*.tmp
+*.temp
+*.bak
+
+# ===== 个人隐私文件（不上传到公开仓库）=====
+# 个人简历（之后完善后再决定是否脱敏上传）
+简历_v2.md
+# 个人姓名文件
+杨超.docx
+# 测试草稿 / 手动记录文件（无扩展名）
+初始化用户交易数据
+登录情况
