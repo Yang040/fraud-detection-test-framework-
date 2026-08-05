@@ -1,69 +1,208 @@
 # 慧眼鉴诈风控系统 - 自动化测试框架
 
-本项目针对个人毕业设计 **「慧眼鉴诈系统」**（Vue3 + SpringBoot + MySQL）搭建的全栈自动化测试框架，涵盖接口自动化、UI 自动化、权限安全扫描及缺陷管理，旨在确保风控引擎与业务链路的稳定性。
+> 针对个人毕业设计「实时交易风控系统」（Vue3 + SpringBoot + MySQL + Python XGBoost）独立设计并实现的全栈自动化测试框架，覆盖接口自动化、UI 自动化、安全扫描、性能压测及缺陷闭环管理。
 
-## 🔧 技术栈
-- **测试框架**：Pytest + Allure
-- **接口自动化**：Python Requests / Session 会话保持 / 数据驱动
-- **UI 自动化**：Playwright (Chromium Headless)
-- **后端栈**：SpringBoot + MySQL + Python (XGBoost)
-- **前端栈**：Vue3 + Element-Plus
+![Python](https://img.shields.io/badge/Python-3.10+-blue)
+![Pytest](https://img.shields.io/badge/Pytest-7.4+-green)
+![CI](https://img.shields.io/badge/CI-GitHub%20Actions-brightgreen)
+![License](https://img.shields.io/badge/License-MIT-yellow)
 
-## 📁 项目结构
-├── conftest.py # 全局 Fixture（base_url、login_key）
+---
+
+## 项目亮点
+
+| 维度 | 数据 |
+|---|---|
+| 接口自动化用例 | **12 条**参数化用例（登录 7 + 交易 5） |
+| 安全测试 | 扫描 **7 个**核心接口，发现 **P0 级越权漏洞**（7/7 无鉴权） |
+| 性能压测 | Locust **50 并发**，覆盖登录 + 交易两条核心链路 |
+| 缺陷管理 | 累计发现 **7 个 Bug**（1 个 P0 / 2 个中危 / 4 个低危），1 个已修复闭环 |
+| 持续集成 | GitHub Actions 自动触发，Allure 报告 Artifact 自动归档 |
+
+---
+
+## 技术栈
+
+| 分类 | 技术 |
+|---|---|
+| 测试框架 | Pytest + parametrize 数据驱动 |
+| 接口测试 | Python Requests / Session 会话保持 |
+| UI 自动化 | Playwright (Chromium Headless) |
+| 性能压测 | Locust |
+| 测试报告 | Allure |
+| CI/CD | GitHub Actions |
+| 被测系统 | Vue3 + SpringBoot + MySQL + Python XGBoost |
+
+---
+
+## 项目结构
+
+```
+├── .github/workflows/
+│   └── ci.yml                    # GitHub Actions CI 配置
+├── conftest.py                   # 全局 Fixture（base_url）
+├── ci_verify.py                  # CI 框架验证脚本（无后端时验证结构完整性）
 ├── utils/
-│ └── api_client.py # 核心封装：ApiClient 类（统一请求、异常捕获、Session 管理）
-├── test_login.py # 接口用例：登录模块（正向/反向场景）
-├── test_transaction.py # 接口用例：交易下单 + 数据持久化链路验证
-├── test_unauthorized_access.py # 安全测试：全站接口越权漏洞扫描
-├── test_frontend_login.py # UI 用例：前端登录流程自动化 + 截图
-├── api_doc.md # 接口文档、真实 Bug 记录与修复方案
-├── screenshots/ # UI 测试截图存档
-├── reports/ # pytest-html 基础报告
-├── allure-results/ # Allure 源数据
-└── README.md
+│   ├── __init__.py
+│   └── api_client.py             # ApiClient 封装（Session/超时/异常统一管理）
+├── test_login.py                 # 登录接口参数化测试（7 条用例）
+├── test_transaction.py           # 交易下单参数化测试（5 条用例）
+├── test_security.py              # 安全测试：未授权访问扫描（7 个接口）
+├── test_frontend_login.py        # UI 自动化：登录成功流程 + 截图
+├── test_frontend_login_failure.py# UI 自动化：登录失败流程 + 截图
+├── locustfile.py                 # Locust 压测脚本（登录 + 交易）
+├── api_doc.md                    # 接口文档 + 7 个 Bug 详细记录
+├── reports/
+│   └── 性能测试报告.md            # Locust 压测分析报告
+├── screenshots/                  # UI 测试截图存档
+├── requirements.txt              # Python 依赖
+└── readme.md
+```
 
-## 📊 测试覆盖概览
+---
 
-### 1. 接口自动化测试
-- **封装设计**：基于 `ApiClient` 实现对 `Base URL`、`Session`、超时重试的统一管理，测试用例只需关注业务参数。
-- **业务链路**：覆盖 **“登录 → 获取 token → 交易下单 → 风控评分 → 分页查询”** 全链路，验证数据落库一致性。
-- **参数化**：对登录接口进行正常/异常凭证的数据驱动测试。
+## 测试覆盖概览
 
-### 2. 权限安全扫描 (高危)
-- **发现**：通过编写未授权访问脚本，扫描 7 个核心业务接口。
-- **结论**：系统后端缺失统一拦截器，**7/7 接口均可无需登录直接调用**（含审核用户、封禁设备等高危操作）。
-- **报告**：已记录高危缺陷 `BUG-003`，并提出引入 JWT 认证的修复方案。
+### 1. 接口自动化测试（12 条参数化用例）
+
+**登录接口** `POST /api/users/login` — 7 条用例：
+
+| 用例 ID | 场景 | 预期结果 |
+|---|---|---|
+| 登录成功-admin | 正向凭证 | code=0, 返回用户信息 |
+| 登录失败-空用户名 | 用户名为空 | code=-1, "不能为空" |
+| 登录失败-空密码 | 密码为空 | code=-1, "不能为空" |
+| 登录失败-用户不存在 | 不存在的用户 | code=1, "用户不存在" |
+| 登录失败-密码错误 | 正确用户+错误密码 | code=1, "密码错误" |
+| 登录失败-SQL注入尝试 | `' OR '1'='1` | code=1, "用户不存在" |
+| 登录失败-超长用户名 | 200+ 字符 | code=1, "用户不存在" |
+
+**交易接口** `POST /api/transactions/place` — 5 条用例：
+
+| 用例 ID | 场景 | 预期结果 |
+|---|---|---|
+| 低风险-小额交易 | 100元 ALIPAY | code=0, LOW, ALLOW |
+| 中风险-触发复核 | 20000元 ALIPAY | code=0, MEDIUM, REVIEW |
+| 金额为0 | 0元 | code=-1, 参数校验失败 |
+| 金额为负数 | -100元 | code=-1, 参数校验失败 |
+| 非法支付方式-BUG007 | "CASH" | code=0（BUG-007 未修复） |
+
+> 交易用例还包含**落库一致性校验**：下单后调用分页查询接口，验证交易记录是否成功写入数据库。
+
+### 2. 安全测试：未授权访问扫描（P0 级漏洞）
+
+编写 `test_security.py` 脚本，不携带任何 Cookie/Token，直接调用 7 个需认证接口：
+
+| 接口 | 所需权限 | 越权结果 |
+|---|---|---|
+| POST /api/transactions/place | 已登录 | 越权通过 |
+| GET /api/transactions/review-tasks | 已登录 | 越权通过 |
+| GET /api/transactions/dashboard | 已登录 | 越权通过 |
+| GET /api/users/pending | 超级管理员 | 越权通过 |
+| POST /api/users/1/review | 超级管理员 | 越权通过 |
+| POST /api/users/1/ban | 超级管理员 | 越权通过 |
+| POST /api/users/block-device | 管理员 | 越权通过 |
+
+**结论**：7/7 接口拦截率 0%，根因为后端缺失统一拦截器，详见 [BUG-003](api_doc.md)。
 
 ### 3. UI 自动化测试
-- **方案**：使用 Playwright 无头浏览器模拟真实用户操作。
-- **覆盖**：自动打开登录页 -> 输入凭证 -> 点击登录 -> 验证跳转后页面元素 -> 截图存档。
-- **价值**：解决了接口正常但前端渲染异常难以排查的问题。
 
-### 4. 缺陷管理实例
-在测试过程中，我已将发现的问题完整记录于 `api_doc.md`：
-- **[BUG-002]** 模型评分显示异常（5833.00%）：Python 与 Java 层均做了一次乘 100 操作。
-- **[BUG-003]** 全系统越权漏洞（P0 级）：因仅做明文密码比对，缺失拦截器与 JWT 机制。
-- **解决闭环**：均完成了“定位根因 -> 修复代码 -> 回归验证”的闭环处理。
+基于 Playwright 无头浏览器，覆盖登录成功/失败两种场景，自动截图存档至 `screenshots/`。
 
-## ⚡ 如何运行
+### 4. 性能压测
 
-### 1. 环境准备
-确保本地已安装 Python 3.x、Node.js、Java、MySQL。
+基于 Locust 对登录与交易接口开展 50 并发压测，关键指标：
+
+| 接口 | P50 | P95 | P99 | P99.9 |
+|---|---|---|---|---|
+| 登录 | 6ms | 820ms | 1600ms | 6600ms |
+| 交易下单 | 190ms | 870ms | 3300ms | 7200ms |
+
+> 完整压测数据见 [reports/性能测试报告.md](reports/性能测试报告.md)
+
+---
+
+## 缺陷管理（7 个 Bug）
+
+| Bug ID | 描述 | 严重等级 | 状态 |
+|---|---|---|---|
+| BUG-002 | 模型评分百分比显示异常（5833%） | 低危 | 已修复 |
+| BUG-003 | 全系统接口缺少认证（P0 越权漏洞） | **高危** | 待修复 |
+| BUG-004 | 登录接口用户枚举漏洞 | 中危 | 待修复 |
+| BUG-005 | 登录接口全表加载性能隐患 | 低危 | 待修复 |
+| BUG-006 | 风控引擎缺失模型高分短路机制 | 中危 | 待修复 |
+| BUG-007 | payMethod 缺少枚举校验 | 低危 | 待修复 |
+| BUG-008 | 交易接口并发性能瓶颈 | 低危 | 待修复 |
+
+每个 Bug 均记录了：发现过程、问题代码、根因分析、修复建议。详见 [api_doc.md](api_doc.md)。
+
+---
+
+## 持续集成
+
+GitHub Actions CI 配置文件：[.github/workflows/ci.yml](.github/workflows/ci.yml)
+
+**CI 流程**：
+1. 检出代码 → 安装 Python 3.10 → 安装依赖
+2. 检测后端服务可达性：
+   - 可达 → 运行全量 Pytest 用例
+   - 不可达 → 运行 `ci_verify.py` 框架结构验证
+3. 生成 Allure 报告 → 上传为 Artifact（保留 14 天）
+
+**触发条件**：push 到 main/master/develop 分支、Pull Request、手动触发
+
+---
+
+## 快速启动
+
+### 环境准备
+
 ```bash
-# 初始化测试依赖
+# 安装 Python 依赖
 pip install -r requirements.txt
+
+# 安装 Playwright 浏览器（UI 测试需要）
 playwright install chromium
-# 启动 SpringBoot（默认 8080 端口）
-mvn spring-boot:run
-# 启动 Vue 前端（默认 5173 端口，务必加 --host 避免无头浏览器解析故障）
-npm run dev -- --host 0.0.0.0
-# 运行全量测试并生成 Allure 可视化报告
+```
+
+### 运行测试
+
+```bash
+# 运行全量接口测试并生成 Allure 报告
 pytest -v --alluredir=allure-results
 allure serve allure-results
 
-# 仅运行接口测试
-pytest -v test_login.py test_transaction.py
+# 仅运行登录接口测试
+pytest -v test_login.py
 
-# 仅运行 UI 测试（会生成截图）
+# 仅运行交易接口测试
+pytest -v test_transaction.py
+
+# 运行安全扫描
+python test_security.py
+
+# 运行 UI 自动化测试（需先启动前端）
 pytest -v test_frontend_login.py
+
+# 运行 Locust 压测（浏览器打开 http://localhost:8089）
+locust -f locustfile.py --host http://localhost:8080
+```
+
+### 被测系统启动
+
+```bash
+# 启动 SpringBoot 后端（默认 8080 端口）
+mvn spring-boot:run
+
+# 启动 Vue 前端（默认 5173 端口）
+npm run dev -- --host 0.0.0.0
+```
+
+---
+
+## 测试账号
+
+| 角色 | 账号 | 密码 |
+|---|---|---|
+| 超级管理员 | admin | 123456 |
+| 普通管理员 | 需注册后由超管审核 | - |
