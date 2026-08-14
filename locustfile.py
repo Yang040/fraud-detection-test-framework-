@@ -1,7 +1,7 @@
 """
 慧眼鉴诈风控系统 - Locust 压测脚本
 压测两个核心接口：
-  1. POST /api/users/login  - 登录接口（验证 BUG-005 全表加载性能隐患）
+  1. POST /api/users/login  - 登录接口（验证 BUG-004 全表加载性能隐患）
   2. POST /api/transactions/place - 交易下单接口（验证风控引擎吞吐）
 
 运行方式（headless 模式，输出 CSV 报告）：
@@ -32,7 +32,7 @@ def gen_random_ip() -> str:
 
 
 # 登录账号池：admin 是系统中存在的用户（userRole=2 超管）
-# 注意：登录接口使用 findAll() 全表加载（BUG-005），并发下会放大性能问题
+# 注意：登录接口使用 findAll() 全表加载（BUG-004），并发下会放大性能问题
 LOGIN_USERNAMES = ["admin"]
 
 
@@ -44,10 +44,10 @@ class RiskControlUser(HttpUser):
     def on_start(self):
         """每个虚拟用户启动时执行一次：登录获取会话"""
         # 登录接口不做会话缓存，让每个请求都触发登录
-        # 因为 BUG-005 要测的就是"每次登录全表加载"的性能影响
+        # 因为 BUG-004 要测的就是"每次登录全表加载"的性能影响
 
     @tag("login")
-    @task(2)  # 权重 2：压测登录（BUG-005 全表加载）
+    @task(2)  # 权重 2：压测登录（BUG-004 全表加载）
     def test_login(self):
         username = random.choice(LOGIN_USERNAMES)
         payload = {"username": username, "password": "123456"}

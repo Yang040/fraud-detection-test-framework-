@@ -29,6 +29,7 @@ Thumbs.db
 
 # ===== 测试产物（每次跑测试会重新生成，不需要提交）=====
 allure-results/
+allure-results-test/
 allure-report/
 reports/*.csv
 reports/*.json
@@ -65,6 +66,7 @@ Desktop.ini
 # ===== 个人隐私文件（不上传到公开仓库）=====
 # 个人简历（之后完善后再决定是否脱敏上传）
 简历_v2.md
+简历.docx
 # 个人姓名文件
 杨超.docx
 # 测试草稿 / 手动记录文件（无扩展名）

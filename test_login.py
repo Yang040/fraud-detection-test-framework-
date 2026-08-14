@@ -10,7 +10,13 @@ from utils.api_client import ApiClient
                           ('admin','12',1,'密码错误',None),
                           ("admin' OR '1'='1",'123456',1,'用户不存在',None),
                           ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-                           '123456',1,'用户不存在',None)],
+                           '123456',1,'用户不存在',None),
+                          ('admin','<script>alert(1)</script>',1,'密码错误',None),
+                          ('<img src=x onerror=alert(1)>','123456',1,'用户不存在',None),
+                          ('   ','123456',-1,'不能为空',None),
+                          ('admin','   ', -1,'不能为空',None),
+                          ('admin','caféパスワード密码🎉',1,'密码错误',None),
+                          ('ADMIN','123456',1,'用户不存在',None)],
 ids=[
         '登录成功-admin',
         '登录失败-空用户名',
@@ -19,6 +25,12 @@ ids=[
         '登录失败-密码错误',
         '登录失败-SQL注入尝试',
         '登录失败-超长用户名',
+        '登录失败-XSS密码',
+        '登录失败-XSS用户名',
+        '登录失败-全空格用户名',
+        '登录失败-全空格密码',
+        '登录失败-特殊字符密码',
+        '登录失败-大小写敏感',
     ]
                          )
 
