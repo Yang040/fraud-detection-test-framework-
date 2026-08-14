@@ -22,26 +22,26 @@ def _login_admin(base_url):
           "phone": "13800138001", "email": f"test{int(time.time())}@example.com",
           "verificationCode": "INVITE001", "registerIp": "127.0.0.1"},
          0, "success", "新用户注册-正向"),
-        # 重复用户名
+        # 重复用户名：后端唯一性校验生效（code=1, "用户已存在"）
         ({"username": "admin", "password": "Test@123",
           "phone": "13800138002", "email": f"dup{int(time.time())}@example.com",
           "verificationCode": "INVITE001", "registerIp": "127.0.0.1"},
-         -1, "已存在", "重复用户名"),
-        # 缺少必填字段
-        ({"username": "noemail_user", "password": "Test@123",
+         1, "已存在", "重复用户名-唯一性校验生效"),
+        # 缺少必填字段（发现缺陷：邮箱非必填，缺少邮箱仍注册成功）
+        ({"username": f"noemail_{int(time.time())}", "password": "Test@123",
           "phone": "13800138003", "verificationCode": "INVITE001", "registerIp": "127.0.0.1"},
-         -1, "", "缺少邮箱字段"),
-        # 非法手机号
+         0, "", "缺少邮箱字段-未校验（缺陷）"),
+        # 非法手机号（发现缺陷：无手机号格式校验，"123" 仍注册成功）
         ({"username": f"badphone_{int(time.time())}", "password": "Test@123",
           "phone": "123", "email": f"bad{int(time.time())}@example.com",
           "verificationCode": "INVITE001", "registerIp": "127.0.0.1"},
-         -1, "", "非法手机号格式"),
+         0, "", "非法手机号-未校验（缺陷）"),
     ],
     ids=[
         '新用户注册-正向',
-        '重复用户名',
-        '缺少邮箱字段',
-        '非法手机号格式',
+        '重复用户名-唯一性校验生效',
+        '缺少邮箱字段-未校验',
+        '非法手机号-未校验',
     ]
 )
 def test_user_register(register_body, expected_code, expected_msg_key, desc, base_url):

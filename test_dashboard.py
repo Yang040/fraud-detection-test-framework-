@@ -24,9 +24,8 @@ def test_dashboard_structure(base_url):
     data = payload.get("data", {})
     assert isinstance(data, dict), "看板数据应为对象"
 
-    # 校验关键指标存在
-    expected_keys = ["totalTransactions", "highRiskCount", "mediumRiskCount",
-                     "lowRiskCount", "totalAmount"]
+    # 校验关键指标存在（字段名与真实后端契约一致）
+    expected_keys = ["totalOrders", "highRiskOrders", "reviewPending", "highRiskRate"]
     for key in expected_keys:
         assert key in data, f"看板数据缺少关键字段: {key}"
         assert isinstance(data[key], (int, float)), f"字段 {key} 应为数值类型"

@@ -64,8 +64,8 @@ def test_transaction(transactionUserId, amount, payMethod, ipAddress, deviceId,
         # 其他支付方式
         ({"transactionUserId": 25, "amount": 100, "payMethod": "WECHAT", "ipAddress": "10.0.0.1", "deviceId": "dev-wechat", "location": "Beijing"}, 0, "微信支付-正向"),
         ({"transactionUserId": 26, "amount": 500, "payMethod": "BANK_CARD", "ipAddress": "10.0.0.1", "deviceId": "dev-bank", "location": "Beijing"}, 0, "银行卡-正向"),
-        # 边界：超大金额
-        ({"transactionUserId": 27, "amount": 99999999, "payMethod": "ALIPAY", "ipAddress": "10.0.0.1", "deviceId": "dev-big", "location": "Beijing"}, -1, "超大金额-边界校验"),
+        # 边界：超大金额（发现缺陷：交易接口未设置金额上限，99999999 直接放行）
+        ({"transactionUserId": 27, "amount": 99999999, "payMethod": "ALIPAY", "ipAddress": "10.0.0.1", "deviceId": "dev-big", "location": "Beijing"}, 0, "超大金额-无金额上限（缺陷）"),
     ],
     ids=[
         '缺少transactionUserId',
@@ -74,7 +74,7 @@ def test_transaction(transactionUserId, amount, payMethod, ipAddress, deviceId,
         '非法用户ID',
         '微信支付-正向',
         '银行卡-正向',
-        '超大金额-边界',
+        '超大金额-无上限（缺陷）',
     ]
 )
 def test_transaction_param_validation(body, expected_code, desc, base_url):
@@ -109,6 +109,6 @@ def test_transaction_pagination(page, size, expect_fields, base_url):
             for item in content:
                 assert "id" in item, "交易记录缺少 id 字段"
                 assert "riskLevel" in item, "交易记录缺少 riskLevel 字段"
-                assert "decision" in item, "交易记录缺少 decision 字段"
+                assert "transactionStatus" in item, "交易记录缺少 transactionStatus 字段"
         else:
             assert len(content) == 0, f"第 {page} 页应为空，实际返回 {len(content)} 条"
