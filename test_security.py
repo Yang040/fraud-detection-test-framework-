@@ -35,7 +35,7 @@ class NoAuthApiClient:
 
         return status, payload
 
-# BUG-002（P0 越权漏洞）尚未修复：7/7 接口无鉴权可直接调用。
+# BUG-002（严重越权漏洞）尚未修复：7/7 接口无鉴权可直接调用。
 # 因此 expect_blocked=False，期望未授权请求"越权通过"，用于持续验证漏洞存在；
 # 若后端完成 JWT 拦截器改造，将 expect_blocked 改为 True 即可转为修复验证用例。
 @pytest.mark.parametrize("method,path,body,expect_blocked,desc", [

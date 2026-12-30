@@ -28,13 +28,7 @@ ENV/
 Thumbs.db
 
 # ===== 测试产物（每次跑测试会重新生成，不需要提交）=====
-allure-results/
-allure-results-test/
-allure-report/
-reports/*.csv
-reports/*.json
-reports/*.html
-# 注意：保留 reports/性能测试报告.md（这是面试素材）
+reports/
 
 # ===== 敏感配置文件（包含数据库密码，绝对不能提交）=====
 application.yml
